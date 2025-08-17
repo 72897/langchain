@@ -1,4 +1,4 @@
-🧩 AI Projects Collection
+🧩 AI Projects Collections
 
 A collection of projects built using LangChain, Streamlit, and custom APIs. Each project demonstrates practical applications of Large Language Models (LLMs) with interactive frontends and modular backends.
 
