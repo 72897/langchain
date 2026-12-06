@@ -1,4 +1,5 @@
 import os
+import tempfile
 
 import streamlit as st
 from dotenv import load_dotenv
@@ -19,7 +20,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 load_dotenv()
 
 
-os.environ["HF_TOKEN"] = os.getenv("HF_TOKEN")
+# HF_TOKEN is read from the environment (.env) when it is set
 embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
 
@@ -30,7 +31,7 @@ st.write("Upload Pdf's and chat with their content")
 api_key =st.text_input("Enter your GROQ API key", type="password")
 
 if api_key:
-    llm = ChatGroq(groq_api_key = api_key, model="Gemma2-9b-It")
+    llm = ChatGroq(groq_api_key = api_key, model="openai/gpt-oss-20b")
 
     #chat interface
     session_id =st.text_input("Session ID", value="default_session")
@@ -45,15 +46,14 @@ if api_key:
 
     if upload_files:
         document=[]
-        for upload_files in upload_files:
-            temppdf = f"./temp.pdf"
-            with open("temp.pdf","wb") as file:
-                file.write(upload_files.getvalue())
-                file_name  = upload_files.name
-
-                loader = PyPDFLoader(temppdf)
-                docs = loader.load()
-                document.extend(docs)
+        for upload_file in upload_files:
+            # close the file before reading it, so the whole PDF is on disk
+            with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as file:
+                file.write(upload_file.getvalue())
+            try:
+                document.extend(PyPDFLoader(file.name).load())
+            finally:
+                os.remove(file.name)
 
                 #split and create embedings
 
@@ -106,10 +106,10 @@ if api_key:
         rag_chain = create_retrieval_chain(history_aware_retriever,question_answer_chian)
 
         def get_session_history(session:str)-> BaseChatMessageHistory:
-            if session_id not in st.session_state.store:
-                st.session_state.store[session_id] =ChatMessageHistory()
+            if session not in st.session_state.store:
+                st.session_state.store[session] =ChatMessageHistory()
 
-            return st.session_state.store[session_id]
+            return st.session_state.store[session]
 
 
         conversational_rag_chain = RunnableWithMessageHistory(

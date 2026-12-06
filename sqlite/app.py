@@ -39,7 +39,8 @@ if not db_uri:
     st.info("Please enter the database URI and information")
 
 if not api_key:
-    st.info("Please enter the API key")
+    st.info("Please set GROQ_API_KEY in your .env file")
+    st.stop()
 
 @st.cache_resource(ttl="2h")
 def configure_db(db_uri, mysql_host=None, mysql_user=None, mysql_password=None, mysql_db=None):
@@ -59,13 +60,14 @@ if db_uri == MYSQL:
 else:
     db = configure_db(db_uri)
 
-llm = ChatGroq(groq_api_key=api_key, model_name="Llama3-8b-8192", streaming=True)
+llm = ChatGroq(groq_api_key=api_key, model_name="openai/gpt-oss-20b", streaming=True)
 toolkit = SQLDatabaseToolkit(db=db, llm=llm)
 
 agent = create_sql_agent(
     llm=llm,
     toolkit=toolkit,
     verbose=True,
+    handle_parsing_errors=True,
     agent_type=AgentType.ZERO_SHOT_REACT_DESCRIPTION
 )
 

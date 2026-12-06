@@ -16,10 +16,10 @@ load_dotenv()
 
 st.set_page_config(page_title="Maths Problem Solver")
 
-st.title("Text/Image to Maths Problem Solver using Google Gemma 2")
+st.title("Text/Image to Maths Problem Solver using Groq")
 
 groq_api_key = os.getenv("GROQ_API_KEY")
-llm = ChatGroq(model_name="Gemma2-9b-It", groq_api_key=groq_api_key)
+llm = ChatGroq(model_name="openai/gpt-oss-20b", groq_api_key=groq_api_key)
 
 # Wikipedia Tool
 wikipedia_wrapper = WikipediaAPIWrapper()
@@ -60,7 +60,7 @@ assistant_agent = initialize_agent(
     llm=llm,
     agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
     verbose=False,
-    handle_parsing_error=True
+    handle_parsing_errors=True
 )
 
 # Chat Session

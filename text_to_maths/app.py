@@ -14,12 +14,12 @@ load_dotenv()
 
 
 st.set_page_config(page_title="Maths Problem Solver")
-st.title("Text to maths probrlm solver using Google Gemma 2")
+st.title("Text to maths problem solver using Groq")
 
 groq_api_key = os.getenv("GROQ_API_KEY")
 
 
-llm = ChatGroq(model_name = "Gemma2-9b-It", groq_api_key = groq_api_key)
+llm = ChatGroq(model_name = "openai/gpt-oss-20b", groq_api_key = groq_api_key)
 
 
 #initialize the maths tool
@@ -68,7 +68,7 @@ assistant_agent =initialize_agent(
     llm=llm,
     agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
     verbose =False,
-    handle_parsing_error = True,
+    handle_parsing_errors=True,
 )
 
 
@@ -82,10 +82,6 @@ for msg in st.session_state.messages:
   st.chat_message(msg["role"]).write(msg["content"])
 
 
-def generate_response(question):
-  response = assistant_agent.invoke({"input":{question}})
-  return response
-
 question = st.text_area("Enter the question: ", "I  have 5 banana and 7 grapes, How many fruits do I have?")
 
 if st.button("Find the answer"):
@@ -95,7 +91,7 @@ if st.button("Find the answer"):
               st.chat_message("user").write(question)
 
               st_cb=StreamlitCallbackHandler(st.container(),expand_new_thoughts=False)
-              response = assistant_agent.run(st.session_state.messages, callbacks=[st_cb])
+              response = assistant_agent.run(question, callbacks=[st_cb])
 
               st.session_state.messages.append({"role":"assistant","content":response})
               st.write("####Response.....")

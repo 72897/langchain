@@ -12,7 +12,7 @@ load_dotenv()
 
 groq_api_key = os.getenv("GROQ_API_KEY")
 
-model = ChatGroq(model="llama3-8b-8192",groq_api_key=groq_api_key)
+model = ChatGroq(model="openai/gpt-oss-20b",groq_api_key=groq_api_key)
 
 
 #add template
@@ -27,7 +27,7 @@ parser = StrOutputParser()
 chain = promt | model |parser
 
 app = FastAPI(
-  title = "Lnagchain Server",
+  title = "Langchain Server",
   description = "A simple Langchain server using Groq",
   version = "1.0",
 )
@@ -41,7 +41,7 @@ path="/chain"
 
 if __name__ == "__main__":
   import uvicorn
-uvicorn.run(app,host="localhost",port=8000)
+  uvicorn.run(app,host="localhost",port=8000)
 
 
 

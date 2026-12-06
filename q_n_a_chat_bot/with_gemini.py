@@ -19,7 +19,7 @@ max_token = st.sidebar.slider("Max Tokens", min_value=10, max_value=1024, value=
 
 user_input = st.text_input("Ask your question:")
 
-def generate_response(question, genai_api_key, temperature, model_choice):
+def generate_response(question, genai_api_key, temperature, model_choice, max_token):
     genai.configure(api_key=genai_api_key)
 
     model = genai.GenerativeModel(model_choice)
@@ -31,7 +31,7 @@ def generate_response(question, genai_api_key, temperature, model_choice):
                 "temperature": temperature,
                 "top_p": 1.0,
                 "top_k": 1,
-                "max_output_tokens": 1024
+                "max_output_tokens": max_token
             }
         )
         return response.text
@@ -41,8 +41,10 @@ def generate_response(question, genai_api_key, temperature, model_choice):
 
 if user_input:
     if genai_api_key:
-        reply = generate_response(user_input, genai_api_key, temperature, model_choice)
+        reply = generate_response(user_input, genai_api_key, temperature, model_choice, max_token)
         st.write(reply)
+    else:
+        st.warning("Please set GEMINI_API_KEY")
 
 else:
     st.info("Ask a question to get start")

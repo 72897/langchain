@@ -24,7 +24,7 @@ generic_url =st.text_input("URL" , label_visibility="collapsed")
 
 
 
-llm = ChatGroq(groq_api_key = groq_api_key, model_name = "moonshotai/kimi-k2-instruct")
+llm = ChatGroq(groq_api_key = groq_api_key, model_name = "openai/gpt-oss-120b")
 
 prompt_template = """
 Provide the summary of the following content in not more than 300 words
@@ -49,8 +49,8 @@ if st.button("Summarize the content from youtube or Website"):
 
     try:
       with st.spinner("Waiting.."):
-        if "youtube.com" in generic_url:
-          loader = YoutubeLoader.from_youtube_url(generic_url, add_video_info = True)
+        if "youtube.com" in generic_url or "youtu.be" in generic_url:
+          loader = YoutubeLoader.from_youtube_url(generic_url, add_video_info = False)
         else:
           loader = UnstructuredURLLoader(urls=[generic_url],ssl_verify = False, headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 13_5_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36"})
 
@@ -62,4 +62,4 @@ if st.button("Summarize the content from youtube or Website"):
         st.success(output_summary)
 
     except Exception as e:
-      st.exception(f"Exception : {e}")
+      st.error(f"Could not summarize this page: {e}")

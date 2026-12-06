@@ -1,6 +1,5 @@
 import os
 
-import openai
 import streamlit as st
 from dotenv import load_dotenv
 from langchain_core.output_parsers import StrOutputParser
@@ -10,9 +9,9 @@ from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
-os.environ["LANGCHAIN_API_KEY"] = os.getenv("LANGCHAIN_API_KEY")
-os.environ["LANGCHAIN_TRACING_V2"] = "true"
-os.environ["LANGCHAIN_PROJECT"] = "Q&A Chatbot With OpenAI"
+if os.getenv("LANGCHAIN_API_KEY"):
+    os.environ["LANGCHAIN_TRACING_V2"] = "true"
+    os.environ["LANGCHAIN_PROJECT"] = "Q&A Chatbot With OpenAI"
 
 
 prompt = ChatPromptTemplate.from_messages([
@@ -21,7 +20,6 @@ prompt = ChatPromptTemplate.from_messages([
 ])
 
 def generate_response(question, api_key, temperature, max_token, llm_model):
-    openai.api_key = api_key
     llm = ChatOpenAI(
         model=llm_model,
         temperature=temperature,

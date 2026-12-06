@@ -8,9 +8,9 @@ from langchain_core.prompts import ChatPromptTemplate
 
 load_dotenv()
 
-os.environ["LANGCHAIN_API_KEY"] = os.getenv("LANGCHAIN_API_KEY")
-os.environ["LANGCHAIN_TRACING_V2"] = "true"
-os.environ["LANGCHAIN_PROJECT"] = "Q&A Chatbot With OpenAI"
+if os.getenv("LANGCHAIN_API_KEY"):
+    os.environ["LANGCHAIN_TRACING_V2"] = "true"
+    os.environ["LANGCHAIN_PROJECT"] = "Q&A Chatbot With Ollama"
 
 
 prompt = ChatPromptTemplate.from_messages([
@@ -20,14 +20,14 @@ prompt = ChatPromptTemplate.from_messages([
 
 def generate_response(question, engine, temperature, max_token):
 
-    llm = Ollama(model=engine,)
+    llm = Ollama(model=engine, temperature=temperature, num_predict=max_token)
     output_parser = StrOutputParser()
     chain = prompt | llm | output_parser
     answer = chain.invoke({"question": question})
     return answer
 
 
-st.title(" QA Chatbot with OpenAI")
+st.title(" QA Chatbot with Ollama")
 
 st.sidebar.title("Settings")
 

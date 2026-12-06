@@ -9,9 +9,9 @@ from langchain_community.llms import Ollama
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
-os.environ["LANGCHIAN_API_KEY"] = os.getenv("LANGCHAIN_API_KEY")
-os.environ["LANGCHIAN_TRACING_V2"] = "true"
-os.environ["LANGCHIAN_PROJECT"] = os.getenv("LANGCHAIN_PROJECT")
+if os.getenv("LANGCHAIN_API_KEY"):
+    os.environ["LANGCHAIN_TRACING_V2"] = "true"
+    os.environ["LANGCHAIN_PROJECT"] = os.getenv("LANGCHAIN_PROJECT", "default")
 
 
 ###promt template
