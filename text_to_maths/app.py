@@ -2,11 +2,9 @@ import os
 
 import streamlit as st
 from dotenv import load_dotenv
-from langchain.agents import Tool, initialize_agent
-from langchain.agents.agent_types import AgentType
-from langchain.callbacks import StreamlitCallbackHandler
-from langchain.chains import LLMChain, LLMMathChain
-from langchain.prompts import PromptTemplate
+from calculator import calculator
+from langchain.agents import create_agent
+from langchain_community.tools import WikipediaQueryRun
 from langchain_community.utilities import WikipediaAPIWrapper
 from langchain_groq import ChatGroq
 
@@ -24,51 +22,16 @@ llm = ChatGroq(model_name = "openai/gpt-oss-20b", groq_api_key = groq_api_key)
 
 #initialize the maths tool
 
-wikipedia_wrapper =WikipediaAPIWrapper()
-wikipedia_tool = Tool(
-  name="Wikipedia",
-  func=wikipedia_wrapper.run,
-  description="A tool for searching the internet to find various information"
-)
+wikipedia_tool = WikipediaQueryRun(api_wrapper=WikipediaAPIWrapper())
 
 
-#initialize the maths tool
-maths_chain =LLMMathChain.from_llm(llm = llm)
-calculator = Tool(
-  name="Calculator",
-  func=maths_chain.run,
-  description="A tool used for calculator"
-)
-
-
-prompt ="""
-You are a agent tasked for user mathematical questions. Logically arrive at the solution and provide detailed explaination and display it point wise for the quesiton below
-Question:{question}
-Answer:
-"""
-
-prompt_templates = PromptTemplate(
-  input_variables=["question"],
-  template=prompt
-)
-
-
-#combine all the tools
-chain = LLMChain(llm=llm, prompt = prompt_templates)
-
-
-reasoning_tool = Tool(
-  name="Reasoning",
-  func=chain.run,
-  description="A tool for ansering logic based and reasoning"
-)
-
-assistant_agent =initialize_agent(
-    tools=[wikipedia_tool,calculator,reasoning_tool],
-    llm=llm,
-    agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
-    verbose =False,
-    handle_parsing_errors=True,
+assistant_agent = create_agent(
+    llm,
+    [wikipedia_tool, calculator],
+    system_prompt=(
+        "You solve maths problems. Use the calculator for every sum, explain the solution "
+        "step by step, and finish with the answer on its own line."
+    ),
 )
 
 
@@ -90,11 +53,11 @@ if st.button("Find the answer"):
               st.session_state.messages.append({"role":"user", "content":question})
               st.chat_message("user").write(question)
 
-              st_cb=StreamlitCallbackHandler(st.container(),expand_new_thoughts=False)
-              response = assistant_agent.run(question, callbacks=[st_cb])
+              result = assistant_agent.invoke({"messages": st.session_state.messages})
+              response = result["messages"][-1].text
 
               st.session_state.messages.append({"role":"assistant","content":response})
-              st.write("####Response.....")
+              st.write("#### Response.....")
               st.success(response)
 
         else:

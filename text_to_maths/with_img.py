@@ -3,11 +3,9 @@ import os
 import pytesseract
 import streamlit as st
 from dotenv import load_dotenv
-from langchain.agents import Tool, initialize_agent
-from langchain.agents.agent_types import AgentType
-from langchain.callbacks import StreamlitCallbackHandler
-from langchain.chains import LLMChain, LLMMathChain
-from langchain.prompts import PromptTemplate
+from calculator import calculator
+from langchain.agents import create_agent
+from langchain_community.tools import WikipediaQueryRun
 from langchain_community.utilities import WikipediaAPIWrapper
 from langchain_groq import ChatGroq
 from PIL import Image
@@ -22,45 +20,15 @@ groq_api_key = os.getenv("GROQ_API_KEY")
 llm = ChatGroq(model_name="openai/gpt-oss-20b", groq_api_key=groq_api_key)
 
 # Wikipedia Tool
-wikipedia_wrapper = WikipediaAPIWrapper()
-wikipedia_tool = Tool(
-    name="Wikipedia",
-    func=wikipedia_wrapper.run,
-    description="Search the internet for various information."
-)
+wikipedia_tool = WikipediaQueryRun(api_wrapper=WikipediaAPIWrapper())
 
-# Calculator Tool
-maths_chain = LLMMathChain.from_llm(llm=llm)
-calculator = Tool(
-    name="Calculator",
-    func=maths_chain.run,
-    description="Solve mathematical calculations."
-)
-
-# Reasoning Tool
-prompt = """
-You are an agent tasked with solving mathematical questions. Logically arrive at the solution and provide a step-by-step explanation:
-Question: {question}
-Answer:
-"""
-prompt_template = PromptTemplate(
-    input_variables=["question"],
-    template=prompt
-)
-reasoning_chain = LLMChain(llm=llm, prompt=prompt_template)
-reasoning_tool = Tool(
-    name="Reasoning",
-    func=reasoning_chain.run,
-    description="Handles logical and reasoning-based math problems."
-)
-
-# Initialize the Agent
-assistant_agent = initialize_agent(
-    tools=[wikipedia_tool, calculator, reasoning_tool],
-    llm=llm,
-    agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
-    verbose=False,
-    handle_parsing_errors=True
+assistant_agent = create_agent(
+    llm,
+    [wikipedia_tool, calculator],
+    system_prompt=(
+        "You solve maths problems. Use the calculator for every sum, explain the solution "
+        "step by step, and finish with the answer on its own line."
+    ),
 )
 
 # Chat Session
@@ -77,7 +45,7 @@ uploaded_image = st.file_uploader("Or upload a math problem image", type=["png",
 
 extracted_question = ""
 if uploaded_image:
-    st.image(uploaded_image, caption="Uploaded Image", use_container_width=True)
+    st.image(uploaded_image, caption="Uploaded Image", width="stretch")
     image = Image.open(uploaded_image)
 
     # OCR using pytesseract
@@ -95,8 +63,8 @@ if st.button("Find the answer"):
             st.session_state.messages.append({"role": "user", "content": final_question})
             st.chat_message("user").write(final_question)
 
-            st_cb = StreamlitCallbackHandler(st.container(), expand_new_thoughts=False)
-            response = assistant_agent.run(final_question, callbacks=[st_cb])
+            result = assistant_agent.invoke({"messages": st.session_state.messages})
+            response = result["messages"][-1].text
 
             st.session_state.messages.append({"role": "assistant", "content": response})
             st.write("#### Response:")
