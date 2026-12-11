@@ -2,8 +2,7 @@ import os
 
 import streamlit as st
 from dotenv import load_dotenv
-from langchain.agents import AgentType, initialize_agent
-from langchain.callbacks import StreamlitCallbackHandler
+from langchain.agents import create_agent
 from langchain_community.tools import (ArxivQueryRun, DuckDuckGoSearchRun,
                                        WikipediaQueryRun)
 from langchain_community.utilities import ArxivAPIWrapper, WikipediaAPIWrapper
@@ -49,14 +48,19 @@ if prompt:=st.chat_input(placeholder="what is Machine Learning"):
   llm = ChatGroq(groq_api_key = groq_api_key, model_name = "openai/gpt-oss-20b", streaming=True)
   tools = [search,arxiv,wiki]
 
-  search_agent = initialize_agent(tools, llm, agent = AgentType.ZERO_SHOT_REACT_DESCRIPTION, handle_parsing_errors = True)
+  search_agent = create_agent(llm, tools, system_prompt="Search before you answer, and name your sources.")
 
   with st.chat_message("assistant"):
-    st_cb = StreamlitCallbackHandler(st.container(), expand_new_thoughts=False )
-    response = search_agent.run(prompt, callbacks=[st_cb])
+    try:
+      with st.spinner("Searching..."):
+        # Sending the whole chat lets the user ask follow-up questions
+        result = search_agent.invoke({"messages": st.session_state.messages})
+    except Exception as e:
+      st.error(f"The search failed: {e}")
+      st.stop()
+    for message in result["messages"]:
+      for call in getattr(message, "tool_calls", None) or []:
+        st.caption(f"Used {call['name']}: {call['args']}")
+    response = result["messages"][-1].text
     st.session_state.messages.append({"role":"assistant", "content":response})
     st.write(response)
-
-
-
-

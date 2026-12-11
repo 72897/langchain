@@ -2,8 +2,8 @@ import os
 
 import streamlit as st
 from dotenv import load_dotenv
-from langchain.chains import create_retrieval_chain
-from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_classic.chains import create_retrieval_chain
+from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_community.document_loaders import PyPDFDirectoryLoader
 from langchain_community.vectorstores import FAISS
 from langchain_core.prompts import ChatPromptTemplate
@@ -59,9 +59,9 @@ elif user_promt:
     retriever_chain = create_retrieval_chain(retriever,document_chain)
 
 
-    start =time.process_time()
+    start =time.perf_counter()
     response = retriever_chain.invoke({"input": user_promt})
-    print(f"Response time: {time.process_time() - start}")
+    print(f"Response time: {time.perf_counter() - start}")
 
     st.write(response["answer"])
 

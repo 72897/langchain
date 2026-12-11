@@ -1,12 +1,13 @@
 import os
 import tempfile
+import uuid
 
 import streamlit as st
 from dotenv import load_dotenv
-from langchain.chains.combine_documents import create_stuff_documents_chain
-from langchain.chains.history_aware_retriever import \
+from langchain_classic.chains.combine_documents import create_stuff_documents_chain
+from langchain_classic.chains.history_aware_retriever import \
     create_history_aware_retriever
-from langchain.chains.retrieval import create_retrieval_chain
+from langchain_classic.chains.retrieval import create_retrieval_chain
 from langchain_chroma import Chroma
 from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain_community.document_loaders import PyPDFLoader
@@ -21,7 +22,11 @@ load_dotenv()
 
 
 # HF_TOKEN is read from the environment (.env) when it is set
-embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+@st.cache_resource
+def get_embeddings():
+    return HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+
+
 
 
 st.title("Conversational RAG and PDF uploads with chat history")
@@ -45,22 +50,31 @@ if api_key:
     #process uploaded pdf
 
     if upload_files:
-        document=[]
-        for upload_file in upload_files:
-            # close the file before reading it, so the whole PDF is on disk
-            with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as file:
-                file.write(upload_file.getvalue())
-            try:
-                document.extend(PyPDFLoader(file.name).load())
-            finally:
-                os.remove(file.name)
+        # Streamlit reruns the script on every click, so index the same files only once
+        file_key = tuple(upload_file.file_id for upload_file in upload_files)
+        if st.session_state.get("file_key") != file_key:
+            document=[]
+            for upload_file in upload_files:
+                # close the file before reading it, so the whole PDF is on disk
+                with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as file:
+                    file.write(upload_file.getvalue())
+                try:
+                    document.extend(PyPDFLoader(file.name).load())
+                finally:
+                    os.remove(file.name)
 
-                #split and create embedings
-
-        text_spiltter =RecursiveCharacterTextSplitter(chunk_size = 5000, chunk_overlap = 500)
-        splits =text_spiltter.split_documents(document)
-        vector_store = Chroma.from_documents(documents=splits, embedding=embeddings)
-        retriever = vector_store.as_retriever()
+            #split and create embedings
+            text_spiltter =RecursiveCharacterTextSplitter(chunk_size = 1500, chunk_overlap = 200)
+            splits =text_spiltter.split_documents(document)
+            if not splits:
+                st.error("No readable text was found in these PDFs.")
+                st.stop()
+            # A collection of its own keeps these files apart from earlier ones
+            st.session_state.vector_store = Chroma.from_documents(
+                documents=splits, embedding=get_embeddings(), collection_name=f"pdf-{uuid.uuid4().hex}"
+            )
+            st.session_state.file_key = file_key
+        retriever = st.session_state.vector_store.as_retriever()
 
 
         contextualize_q_system_promt =(
@@ -128,6 +142,9 @@ if api_key:
                 config={"configurable":{"session_id" : session_id}}
             )
 
-            st.write(st.session_state.store)
-            st.write("Assistant", response["answer"])
-            st.write("chat_history: ", session_history.messages)
+            for message in session_history.messages:
+                st.chat_message(message.type).write(message.content)
+            with st.expander("Where the answer came from"):
+                for doc in response["context"]:
+                    st.caption(f"Page {doc.metadata.get('page', 0) + 1}")
+                    st.write(doc.page_content)

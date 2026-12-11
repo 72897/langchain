@@ -1,8 +1,9 @@
 import os
 
-import google.generativeai as genai
 import streamlit as st
 from dotenv import load_dotenv
+from google import genai
+from google.genai import types
 
 load_dotenv()
 
@@ -14,29 +15,22 @@ st.title("QA Chatbot with Google Gemini")
 
 st.sidebar.title("Settings")
 temperature = st.sidebar.slider("Temperature", min_value=0.0, max_value=1.0, value=0.7)
-model_choice = st.sidebar.selectbox("Select the model", ["gemini-2.5-flash"])
+model_choice = st.sidebar.selectbox("Select the model", ["gemini-3.5-flash-lite", "gemini-3.6-flash"])
 max_token = st.sidebar.slider("Max Tokens", min_value=10, max_value=1024, value=300)
 
 user_input = st.text_input("Ask your question:")
 
 def generate_response(question, genai_api_key, temperature, model_choice, max_token):
-    genai.configure(api_key=genai_api_key)
-
-    model = genai.GenerativeModel(model_choice)
-
+    client = genai.Client(api_key=genai_api_key)
     try:
-        response = model.generate_content(
-            question,
-            generation_config={
-                "temperature": temperature,
-                "top_p": 1.0,
-                "top_k": 1,
-                "max_output_tokens": max_token
-            }
+        response = client.models.generate_content(
+            model=model_choice,
+            contents=question,
+            config=types.GenerateContentConfig(temperature=temperature, max_output_tokens=max_token),
         )
-        return response.text
+        return response.text or "The model gave no answer. Try a higher token limit."
     except Exception as e:
-        return e
+        return f"Could not get an answer: {e}"
 
 
 if user_input:

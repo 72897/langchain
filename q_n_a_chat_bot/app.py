@@ -37,7 +37,7 @@ st.title(" QA Chatbot with OpenAI")
 st.sidebar.title("Settings")
 api_key = st.sidebar.text_input(" Enter your OpenAI API Key:", type="password")
 
-llm_model = st.sidebar.selectbox(" Select the model", ["gpt-4o", "gpt-4-turbo", "gpt-4"])
+llm_model = st.sidebar.selectbox(" Select the model", ["gpt-4o", "gpt-4o-mini"], accept_new_options=True)
 temperature = st.sidebar.slider(" Temperature", min_value=0.0, max_value=1.0, value=0.7)
 max_token = st.sidebar.slider(" Max Tokens", min_value=10, max_value=300, value=150)
 

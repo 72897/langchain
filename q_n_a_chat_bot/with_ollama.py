@@ -2,9 +2,9 @@ import os
 
 import streamlit as st
 from dotenv import load_dotenv
-from langchain_community.llms import Ollama
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_ollama import OllamaLLM
 
 load_dotenv()
 
@@ -20,7 +20,7 @@ prompt = ChatPromptTemplate.from_messages([
 
 def generate_response(question, engine, temperature, max_token):
 
-    llm = Ollama(model=engine, temperature=temperature, num_predict=max_token)
+    llm = OllamaLLM(model=engine, temperature=temperature, num_predict=max_token)
     output_parser = StrOutputParser()
     chain = prompt | llm | output_parser
     answer = chain.invoke({"question": question})
@@ -32,7 +32,7 @@ st.title(" QA Chatbot with Ollama")
 st.sidebar.title("Settings")
 
 
-engine = st.sidebar.selectbox(" Select the model", ["gemma:2b"])
+engine = st.sidebar.selectbox(" Select the model", ["gemma3:1b", "gemma3:4b", "llama3.2"])
 temperature = st.sidebar.slider(" Temperature", min_value=0.0, max_value=1.0, value=0.7)
 max_token = st.sidebar.slider(" Max Tokens", min_value=10, max_value=300, value=150)
 
