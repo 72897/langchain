@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
-from langserve import add_routes
+from pydantic import BaseModel
 
 load_dotenv()
 
@@ -32,11 +32,15 @@ app = FastAPI(
   version = "1.0",
 )
 
-add_routes(
-  app,
-chain,
-path="/chain"
-)
+
+class Request(BaseModel):
+  text: str
+  language: str
+
+
+@app.post("/chain/invoke")
+def translate(request: Request):
+  return {"output": chain.invoke(request.model_dump())}
 
 
 if __name__ == "__main__":
@@ -47,4 +51,4 @@ if __name__ == "__main__":
 
 
 
-## to run use appname serve.py
+## Try it on http://localhost:8000/docs
