@@ -4,13 +4,11 @@ from pathlib import Path
 
 import streamlit as st
 from dotenv import load_dotenv
-from langchain.agents import create_sql_agent
-from langchain.agents.agent_toolkits import SQLDatabaseToolkit
-from langchain.agents.agent_types import AgentType
-from langchain.callbacks import StreamlitCallbackHandler
-from langchain.sql_database import SQLDatabase
+from langchain.agents import create_agent
+from langchain_community.agent_toolkits import SQLDatabaseToolkit
+from langchain_community.utilities import SQLDatabase
 from langchain_groq import ChatGroq
-from sqlalchemy import create_engine
+from sqlalchemy import URL, create_engine
 
 load_dotenv()
 
@@ -52,7 +50,9 @@ def configure_db(db_uri, mysql_host=None, mysql_user=None, mysql_password=None, 
         if not (mysql_host and mysql_user and mysql_password and mysql_db):
             st.error("Please provide all SQL connection details")
             st.stop()
-        return SQLDatabase(create_engine(f"mysql+mysqlconnector://{mysql_user}:{mysql_password}@{mysql_host}/{mysql_db}"))
+        return SQLDatabase(create_engine(URL.create(
+            "mysql+mysqlconnector", username=mysql_user, password=mysql_password, host=mysql_host, database=mysql_db
+        )))
 
 
 if db_uri == MYSQL:
@@ -63,12 +63,13 @@ else:
 llm = ChatGroq(groq_api_key=api_key, model_name="openai/gpt-oss-20b", streaming=True)
 toolkit = SQLDatabaseToolkit(db=db, llm=llm)
 
-agent = create_sql_agent(
-    llm=llm,
-    toolkit=toolkit,
-    verbose=True,
-    handle_parsing_errors=True,
-    agent_type=AgentType.ZERO_SHOT_REACT_DESCRIPTION
+agent = create_agent(
+    llm,
+    toolkit.get_tools(),
+    system_prompt=(
+        f"You answer questions about a {db.dialect} database. Look at the tables first, then run a query. "
+        "Only read data: never use INSERT, UPDATE, DELETE, DROP or any other statement that changes it."
+    ),
 )
 
 if "messages" not in st.session_state or st.sidebar.button("Clear message history"):
@@ -83,7 +84,16 @@ if user_query:
     st.session_state["messages"].append({"role": "user", "content": user_query})
     st.chat_message("user").write(user_query)
     with st.chat_message("assistant"):
-        streamlit_callback = StreamlitCallbackHandler(st.container())
-        response = agent.run(user_query, callbacks=[streamlit_callback])
+        try:
+            with st.spinner("Looking in the database..."):
+                result = agent.invoke({"messages": st.session_state["messages"]})
+        except Exception as e:
+            st.error(f"Could not answer that: {e}")
+            st.stop()
+        for message in result["messages"]:
+            for call in getattr(message, "tool_calls", None) or []:
+                if call["name"] == "sql_db_query":
+                    st.code(call["args"].get("query", ""), language="sql")
+        response = result["messages"][-1].text
         st.session_state["messages"].append({"role": "assistant", "content": response})
         st.write(response)
