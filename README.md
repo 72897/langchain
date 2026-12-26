@@ -1,92 +1,69 @@
-# 🧩 AI Projects Collection  
+# LangChain projects
 
-![Python](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python)  
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)  
-![LangChain](https://img.shields.io/badge/LangChain-228B22?logo=openai&logoColor=white)  
-![API](https://img.shields.io/badge/REST-API-orange?logo=fastapi&logoColor=white)  
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)  
+Small AI apps built with LangChain: chat with documents, a database, the web and more, together with my learning notebooks.
 
-A collection of projects built using **LangChain**, **Streamlit**, and **custom APIs**. Each project demonstrates practical applications of Large Language Models (LLMs) with interactive frontends and modular backends.  
+## The problem it solves
 
----
+A language model alone does not know your documents, cannot look into your database, is bad at arithmetic and forgets the last question. Each app here adds one of the missing parts.
 
-## 🚀 Features  
+**What users run into**
 
-- ⚡ **LangChain-powered workflows** – context-aware reasoning and chaining  
-- 🎨 **Streamlit UIs** – simple, clean, and interactive user interfaces  
-- 🔗 **Custom APIs** – seamless integration with external services  
-- 📊 **Modular & Scalable** – each project is independent and extensible  
+- Answers sound right but have no source
+- Long PDFs, videos and pages take too long to read
+- Asking a database a question means knowing SQL
+- Chatbots get simple sums wrong
 
----
+## Features
 
-## 🛠️ Tech Stack  
+- **PDF chat** (`q_n_a_chat_bot/rag_pdf.py`): questions about your PDFs, with chat history
+- **Search chat** (`q_n_a_chat_bot/search_engine.py`): answers with web search, Wikipedia and arXiv
+- **Database chat** (`sqlite/app.py`): questions in plain English to an SQL database
+- **Summaries** (`text_summarization/app.py`): YouTube videos and web pages
+- **Maths solver** (`text_to_maths/app.py`): word problems, worked out by a real calculator
+- **Simple chatbots** with OpenAI, Gemini and Ollama (`q_n_a_chat_bot/`)
+- **API** (`1langchian/LCEL/appapi.py`): a translation chain behind FastAPI
+- **Notebooks** (`1langchian/`): loading, splitting, embeddings, vector stores and chains
 
-- **Python** 🐍  
-- [LangChain](https://www.langchain.com/)  
-- [Streamlit](https://streamlit.io/)  
-- REST APIs (FastAPI / Flask)  
-- Optional: **Vector Databases** (Pinecone / Chroma / FAISS)  
+## Built with
 
----
+- Python and LangChain 1
+- Streamlit and FastAPI
+- Groq, Google Gemini, OpenAI or a local model with Ollama
+- FAISS and Chroma
 
-## ⚙️ Installation & Setup  
+## Run it locally
 
-Clone the repo:  
+You need Python 3.10 or newer.
+
 ```bash
-git clone https://github.com/72897/ai-projects-collection.git
-cd ai-projects-collection
-Navigate to any project folder and install dependencies:
-
-bash
-Copy
-Edit
-cd project-folder
+git clone https://github.com/72897/langchain.git
+cd langchain
+python -m venv venv
+venv\Scripts\activate        # Linux and Mac: source venv/bin/activate
 pip install -r requirements.txt
-Run the Streamlit app:
+```
 
-bash
-Copy
-Edit
-streamlit run app.py
-🔑 Environment Variables
-For most projects, create a .env file inside the project directory:
+Start the app you want, for example:
 
-ini
-Copy
-Edit
-OPENAI_API_KEY=your_openai_key
-LANGCHAIN_TRACING_V2=true
-OTHER_API_KEYS=your_keys_here
-📂 Repository Structure
-bash
-Copy
-Edit
-├── project-1/          # LangChain + Streamlit + API project  
-├── project-2/          # Another project folder  
-├── project-3/  
-├── ...  
-└── README.md           # Main documentation  
-Each project is self-contained with its own requirements.txt, code, and documentation.
+```bash
+streamlit run text_to_maths/app.py
+```
 
-🚀 Deployment
-Projects can be deployed on:
+Open http://localhost:8501.
 
-Streamlit Cloud
+The chatbots ask for the API key on the page. The other apps read it from `.env`.
 
-Render
+## Settings
 
-Vercel (for APIs)
+| Name | Meaning |
+| --- | --- |
+| `GROQ_API_KEY` | Groq models |
+| `GEMINI_API_KEY` | Google Gemini |
+| `OLLAMA_MODEL` | Local model for the Ollama apps |
+| `LANGCHAIN_API_KEY, LANGCHAIN_PROJECT, LANGCHAIN_TRACING_V2` | LangSmith tracing, optional |
 
-Railway
+Put them in a `.env` file and never commit it.
 
-🤝 Contributing
-Fork the repo 🍴
+## Author
 
-Explore a project folder
-
-Add improvements or new features
-
-Open a Pull Request ✅
-
-📜 License
-This repository is licensed under the MIT License – free to use and modify.
+Kunal Singh, [github.com/72897](https://github.com/72897)
