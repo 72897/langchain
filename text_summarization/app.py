@@ -24,6 +24,10 @@ generic_url =st.text_input("URL" , label_visibility="collapsed")
 
 
 
+if not groq_api_key:
+    st.info("Please set GROQ_API_KEY in your .env file")
+    st.stop()
+
 llm = ChatGroq(groq_api_key = groq_api_key, model_name = "openai/gpt-oss-120b")
 
 prompt_template = """

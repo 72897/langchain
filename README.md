@@ -31,25 +31,59 @@ A language model alone does not know your documents, cannot look into your datab
 - Groq, Google Gemini, OpenAI or a local model with Ollama
 - FAISS and Chroma
 
-## Run it locally
+## How to run it
 
-You need Python 3.10 or newer.
+1. Install [Python](https://www.python.org/downloads/) 3.10 or newer. On Windows, tick "Add python.exe to PATH" in the installer.
 
-```bash
-git clone https://github.com/72897/langchain.git
-cd langchain
-python -m venv venv
-venv\Scripts\activate        # Linux and Mac: source venv/bin/activate
-pip install -r requirements.txt
-```
+2. On this page, click the green **Code** button, then **Download ZIP**. Extract the ZIP file.
 
-Start the app you want, for example:
+3. Open the extracted folder. On Windows, click the address bar, type `cmd` and press Enter. A black window opens in this folder.
 
-```bash
-streamlit run text_to_maths/app.py
-```
+4. Install the libraries. They are about 1 GB, which takes 10 to 30 minutes on most connections.
 
-Open http://localhost:8501.
+   Windows:
+
+   ```bat
+   python -m venv venv
+   venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+
+   Linux and Mac:
+
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+5. Get a free key at https://console.groq.com/keys. Create the settings file, open `.env` with a text editor and put your key after `GROQ_API_KEY=`.
+
+   Windows:
+
+   ```bat
+   copy .env.example .env
+   ```
+
+   Linux and Mac:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+6. Start the app you want.
+
+   | App | Command |
+   | --- | --- |
+   | PDF chat | `streamlit run q_n_a_chat_bot/rag_pdf.py` |
+   | Search chat | `streamlit run q_n_a_chat_bot/search_engine.py` |
+   | Database chat | `streamlit run sqlite/app.py` |
+   | Summaries | `streamlit run text_summarization/app.py` |
+   | Maths solver | `streamlit run text_to_maths/app.py` |
+
+7. Open http://localhost:8501 in your browser.
+
+To stop the app, press Ctrl + C in the black window. Next time, open the black window in the folder again and only run `venv\Scripts\activate` (Linux and Mac: `source venv/bin/activate`) and the start command.
 
 The chatbots ask for the API key on the page. The other apps read it from `.env`.
 

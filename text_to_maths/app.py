@@ -17,6 +17,10 @@ st.title("Text to maths problem solver using Groq")
 groq_api_key = os.getenv("GROQ_API_KEY")
 
 
+if not groq_api_key:
+    st.info("Please set GROQ_API_KEY in your .env file")
+    st.stop()
+
 llm = ChatGroq(model_name = "openai/gpt-oss-20b", groq_api_key = groq_api_key)
 
 
